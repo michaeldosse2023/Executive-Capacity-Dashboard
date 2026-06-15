@@ -1,0 +1,20 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["dim_org","Dim_Staff","Fact_Capacity"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_org
+ref table Dim_Staff
+ref table Fact_Capacity
+
+ref cultureInfo en-GB
+

@@ -1,0 +1,35 @@
+table dim_org
+	lineageTag: 75623d89-e847-4fff-a808-10084fcc2a85
+
+	measure 'Active Divisions' = DISTINCTCOUNT(dim_org[DivisionName])
+		formatString: 0
+		lineageTag: 06f65bc9-a7db-4958-9fa0-a45c54344a8e
+
+	column DivisionID
+		dataType: string
+		lineageTag: 338e2277-30e3-454a-90d7-81d1ce5edae9
+		summarizeBy: none
+		sourceColumn: DivisionID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DivisionName
+		dataType: string
+		lineageTag: 81a5766d-b5da-493e-91c3-5374226f4a08
+		summarizeBy: none
+		sourceColumn: DivisionName
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_org = m
+		mode: import
+		source =
+				let
+				    Source = Python.Execute("import pandas as pd#(lf)import numpy as np#(lf)#(lf)# 1. Lock the seed for perfect data consistency#(lf)np.random.seed(42)#(lf)n_staff = 120#(lf)#(lf)# 2. DIMENSION: Organization Structure#(lf)divisions = ['Corporate Operations', 'Infrastructure & Engineering', 'Clinical & Care Services', 'Commercial Product']#(lf)dim_org = pd.DataFrame({#(lf)    'DivisionID': [f""DIV_{100 + i}"" for i in range(len(divisions))],#(lf)    'DivisionName': divisions#(lf)})#(lf)#(lf)# 3. DIMENSION: Staff Registry#(lf)staff_groups = ['Clinical Specialist', 'Technical Engineer', 'Administrative Officer', 'Senior Manager']#(lf)employment_types = ['Substantive', 'Bank/Temporary']#(lf)#(lf)dim_staff = pd.DataFrame({#(lf)    'StaffID': [f""STF_{2000 + i}"" for i in range(n_staff)],#(lf)    'EmployeeName': [f""Employee {i+1}"" for i in range(n_staff)],#(lf)    'DivisionID': np.random.choice(dim_org['DivisionID'], n_staff),#(lf)    'StaffGroup': np.random.choice(staff_groups, n_staff, p=[0.3, 0.3, 0.3, 0.1]),#(lf)    'EmploymentType': np.random.choice(employment_types, n_staff, p=[0.75, 0.25])  # ~25% Bank Staff#(lf)})#(lf)#(lf)# 4. FACT: Operational Capacity (Tracking Workload metrics)#(lf)fact_capacity = pd.DataFrame({#(lf)    'RecordID': [f""REC_{5000 + i}"" for i in range(n_staff)],#(lf)    'StaffID': dim_staff['StaffID'],  # Maps directly to staff registry#(lf)    'WeeklyContractedHours': np.where(dim_staff['EmploymentType'] == 'Substantive', 37.5, 0.0),#(lf)    'WeeklyHoursWorked': np.round(np.random.uniform(15.0, 55.0, n_staff), 1),#(lf)    'ActiveTasksCount': np.random.randint(1, 10, n_staff),#(lf)    'OperationalStressScore': np.random.randint(1, 11, n_staff)#(lf)})#(lf)#(lf)# Save to CSV files for clean Power BI import#(lf)dim_org.to_csv('Dim_Organization.csv', index=False)#(lf)dim_staff.to_csv('Dim_Staff.csv', index=False)#(lf)fact_capacity.to_csv('Fact_Capacity.csv', index=False)#(lf)#(lf)print(""🚀 3 Relational Data Tables successfully generated: Dim_Organization.csv, Dim_Staff.csv, Fact_Capacity.csv"")"),
+				    dim_org1 = Source{[Name="dim_org"]}[Value],
+				    #"Changed Type" = Table.TransformColumnTypes(dim_org1,{{"DivisionID", type text}, {"DivisionName", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

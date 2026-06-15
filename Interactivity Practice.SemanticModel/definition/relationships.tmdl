@@ -1,0 +1,9 @@
+relationship dd4adafc-af90-a43d-c66a-a31b9836a54b
+	fromColumn: Dim_Staff.DivisionID
+	toColumn: dim_org.DivisionID
+
+relationship 4e46997e-c394-33ea-1f31-4aeb605b3fd9
+	crossFilteringBehavior: bothDirections
+	fromColumn: Fact_Capacity.StaffID
+	toColumn: Dim_Staff.StaffID
+

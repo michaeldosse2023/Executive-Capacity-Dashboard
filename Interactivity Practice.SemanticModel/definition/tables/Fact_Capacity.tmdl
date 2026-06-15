@@ -1,0 +1,83 @@
+table Fact_Capacity
+	lineageTag: 6ba3569a-f719-41e3-a335-df89239b9d3c
+
+	measure 'Contingent Staff' = CALCULATE(DISTINCTCOUNT(Dim_Staff[StaffID]), Dim_Staff[EmploymentType] = "Bank/Temporary")
+		formatString: 0
+		lineageTag: 2d3f01c1-deb2-4e4a-9202-9f858eb3c148
+
+	measure 'Average Stress' = AVERAGE(Fact_Capacity[OperationalStressScore])
+		lineageTag: 5576a886-1ea5-4e1b-a5fe-4bc068cc3133
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Tooltip Top 3 Stress' = AVERAGE(Fact_Capacity[OperationalStressScore])
+		lineageTag: 19bbe8df-b922-4cac-b4da-9f764b3c6849
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RecordID
+		dataType: string
+		lineageTag: fc33f30b-9510-4f2e-98b1-7288b7870c8c
+		summarizeBy: none
+		sourceColumn: RecordID
+
+		annotation SummarizationSetBy = Automatic
+
+	column StaffID
+		dataType: string
+		lineageTag: 34e76397-3def-4362-82d6-9a872a28e394
+		summarizeBy: none
+		sourceColumn: StaffID
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeeklyContractedHours
+		dataType: double
+		lineageTag: 37b46424-222f-43d0-a10f-97db956876df
+		summarizeBy: sum
+		sourceColumn: WeeklyContractedHours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column WeeklyHoursWorked
+		dataType: double
+		lineageTag: d0c44b10-d72f-42e9-8a16-488b4f32b937
+		summarizeBy: sum
+		sourceColumn: WeeklyHoursWorked
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ActiveTasksCount
+		dataType: int64
+		formatString: 0
+		lineageTag: b2839044-c4e0-451e-985f-bf20266f1702
+		summarizeBy: sum
+		sourceColumn: ActiveTasksCount
+
+		annotation SummarizationSetBy = Automatic
+
+	column OperationalStressScore
+		dataType: int64
+		formatString: 0
+		lineageTag: 3ecc9b26-ecd9-4381-9fa2-bb5013de69da
+		summarizeBy: sum
+		sourceColumn: OperationalStressScore
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Capacity = m
+		mode: import
+		source =
+				let
+				    Source = Python.Execute("import pandas as pd#(lf)import numpy as np#(lf)#(lf)# 1. Lock the seed for perfect data consistency#(lf)np.random.seed(42)#(lf)n_staff = 120#(lf)#(lf)# 2. DIMENSION: Organization Structure#(lf)divisions = ['Corporate Operations', 'Infrastructure & Engineering', 'Clinical & Care Services', 'Commercial Product']#(lf)dim_org = pd.DataFrame({#(lf)    'DivisionID': [f""DIV_{100 + i}"" for i in range(len(divisions))],#(lf)    'DivisionName': divisions#(lf)})#(lf)#(lf)# 3. DIMENSION: Staff Registry#(lf)staff_groups = ['Clinical Specialist', 'Technical Engineer', 'Administrative Officer', 'Senior Manager']#(lf)employment_types = ['Substantive', 'Bank/Temporary']#(lf)#(lf)dim_staff = pd.DataFrame({#(lf)    'StaffID': [f""STF_{2000 + i}"" for i in range(n_staff)],#(lf)    'EmployeeName': [f""Employee {i+1}"" for i in range(n_staff)],#(lf)    'DivisionID': np.random.choice(dim_org['DivisionID'], n_staff),#(lf)    'StaffGroup': np.random.choice(staff_groups, n_staff, p=[0.3, 0.3, 0.3, 0.1]),#(lf)    'EmploymentType': np.random.choice(employment_types, n_staff, p=[0.75, 0.25])  # ~25% Bank Staff#(lf)})#(lf)#(lf)# 4. FACT: Operational Capacity (Tracking Workload metrics)#(lf)fact_capacity = pd.DataFrame({#(lf)    'RecordID': [f""REC_{5000 + i}"" for i in range(n_staff)],#(lf)    'StaffID': dim_staff['StaffID'],  # Maps directly to staff registry#(lf)    'WeeklyContractedHours': np.where(dim_staff['EmploymentType'] == 'Substantive', 37.5, 0.0),#(lf)    'WeeklyHoursWorked': np.round(np.random.uniform(15.0, 55.0, n_staff), 1),#(lf)    'ActiveTasksCount': np.random.randint(1, 10, n_staff),#(lf)    'OperationalStressScore': np.random.randint(1, 11, n_staff)#(lf)})#(lf)#(lf)# Save to CSV files for clean Power BI import#(lf)dim_org.to_csv('Dim_Organization.csv', index=False)#(lf)dim_staff.to_csv('Dim_Staff.csv', index=False)#(lf)fact_capacity.to_csv('Fact_Capacity.csv', index=False)#(lf)#(lf)print(""🚀 3 Relational Data Tables successfully generated: Dim_Organization.csv, Dim_Staff.csv, Fact_Capacity.csv"")"),
+				    Fact_Capacity1 = Source{[Name="Fact_Capacity"]}[Value],
+				    #"Changed Type" = Table.TransformColumnTypes(Fact_Capacity1,{{"RecordID", type text}, {"StaffID", type text}, {"WeeklyContractedHours", type number}, {"WeeklyHoursWorked", type number}, {"ActiveTasksCount", Int64.Type}, {"OperationalStressScore", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

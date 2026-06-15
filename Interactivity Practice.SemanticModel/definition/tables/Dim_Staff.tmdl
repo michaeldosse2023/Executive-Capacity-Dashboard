@@ -1,0 +1,62 @@
+table Dim_Staff
+	lineageTag: 954bbb17-3c13-4243-a78c-f2d07cb6b6a0
+
+	measure 'Total Staff' = DISTINCTCOUNT(Dim_Staff[StaffID])
+		formatString: 0
+		lineageTag: 76e1ff65-3c91-4b01-a9c3-01a3658cec48
+
+	column StaffID
+		dataType: string
+		lineageTag: 2cb54bf0-a73e-4245-a079-9c571afd07ef
+		summarizeBy: none
+		sourceColumn: StaffID
+
+		annotation SummarizationSetBy = Automatic
+
+	column EmployeeName
+		dataType: string
+		lineageTag: 6328da17-3597-4728-a05b-f10b877f0f8b
+		summarizeBy: none
+		sourceColumn: EmployeeName
+
+		annotation SummarizationSetBy = Automatic
+
+	column DivisionID
+		dataType: string
+		isHidden
+		lineageTag: c4f4aafc-2820-484c-b417-69a7e2eb3e4f
+		summarizeBy: none
+		sourceColumn: DivisionID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StaffGroup
+		dataType: string
+		lineageTag: 8a3f53fc-278a-482f-828d-14ad7e165adf
+		summarizeBy: none
+		sourceColumn: StaffGroup
+
+		annotation SummarizationSetBy = Automatic
+
+	column EmploymentType
+		dataType: string
+		lineageTag: 284c5fe5-e483-4ad6-894d-d53ceae010a1
+		summarizeBy: none
+		sourceColumn: EmploymentType
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Staff = m
+		mode: import
+		source =
+				let
+				    Source = Python.Execute("import pandas as pd#(lf)import numpy as np#(lf)#(lf)# 1. Lock the seed for perfect data consistency#(lf)np.random.seed(42)#(lf)n_staff = 120#(lf)#(lf)# 2. DIMENSION: Organization Structure#(lf)divisions = ['Corporate Operations', 'Infrastructure & Engineering', 'Clinical & Care Services', 'Commercial Product']#(lf)dim_org = pd.DataFrame({#(lf)    'DivisionID': [f""DIV_{100 + i}"" for i in range(len(divisions))],#(lf)    'DivisionName': divisions#(lf)})#(lf)#(lf)# 3. DIMENSION: Staff Registry#(lf)staff_groups = ['Clinical Specialist', 'Technical Engineer', 'Administrative Officer', 'Senior Manager']#(lf)employment_types = ['Substantive', 'Bank/Temporary']#(lf)#(lf)dim_staff = pd.DataFrame({#(lf)    'StaffID': [f""STF_{2000 + i}"" for i in range(n_staff)],#(lf)    'EmployeeName': [f""Employee {i+1}"" for i in range(n_staff)],#(lf)    'DivisionID': np.random.choice(dim_org['DivisionID'], n_staff),#(lf)    'StaffGroup': np.random.choice(staff_groups, n_staff, p=[0.3, 0.3, 0.3, 0.1]),#(lf)    'EmploymentType': np.random.choice(employment_types, n_staff, p=[0.75, 0.25])  # ~25% Bank Staff#(lf)})#(lf)#(lf)# 4. FACT: Operational Capacity (Tracking Workload metrics)#(lf)fact_capacity = pd.DataFrame({#(lf)    'RecordID': [f""REC_{5000 + i}"" for i in range(n_staff)],#(lf)    'StaffID': dim_staff['StaffID'],  # Maps directly to staff registry#(lf)    'WeeklyContractedHours': np.where(dim_staff['EmploymentType'] == 'Substantive', 37.5, 0.0),#(lf)    'WeeklyHoursWorked': np.round(np.random.uniform(15.0, 55.0, n_staff), 1),#(lf)    'ActiveTasksCount': np.random.randint(1, 10, n_staff),#(lf)    'OperationalStressScore': np.random.randint(1, 11, n_staff)#(lf)})#(lf)#(lf)# Save to CSV files for clean Power BI import#(lf)dim_org.to_csv('Dim_Organization.csv', index=False)#(lf)dim_staff.to_csv('Dim_Staff.csv', index=False)#(lf)fact_capacity.to_csv('Fact_Capacity.csv', index=False)#(lf)#(lf)print(""🚀 3 Relational Data Tables successfully generated: Dim_Organization.csv, Dim_Staff.csv, Fact_Capacity.csv"")"),
+				    Dim_Staff1 = Source{[Name="Dim_Staff"]}[Value],
+				    #"Changed Type" = Table.TransformColumnTypes(Dim_Staff1,{{"StaffID", type text}, {"EmployeeName", type text}, {"DivisionID", type text}, {"StaffGroup", type text}, {"EmploymentType", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

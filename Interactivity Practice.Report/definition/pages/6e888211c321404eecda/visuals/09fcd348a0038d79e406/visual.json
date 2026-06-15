@@ -1,0 +1,166 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "09fcd348a0038d79e406",
+  "position": {
+    "x": 907.03562873749979,
+    "y": 45.2831705723714,
+    "z": 2000,
+    "height": 112.52181778589257,
+    "width": 319.72662858674352,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_org"
+                    }
+                  },
+                  "Property": "Active Divisions"
+                }
+              },
+              "queryRef": "dim_org.Active Divisions",
+              "nativeQueryRef": "Active Divisions"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Staff"
+                    }
+                  },
+                  "Property": "Total Staff"
+                }
+              },
+              "queryRef": "Dim_Staff.Total Staff",
+              "nativeQueryRef": "Total Staff"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Capacity"
+                    }
+                  },
+                  "Property": "Contingent Staff"
+                }
+              },
+              "queryRef": "Fact_Capacity.Contingent Staff",
+              "nativeQueryRef": "Contingent Staff"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "20D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "77.23330573917941D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Dim_Staff.Total Staff"
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {}
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "c74ed58a2d7048c08482",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_org"
+              }
+            },
+            "Property": "Active Divisions"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "01f4f759c17840631b19",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Staff"
+              }
+            },
+            "Property": "Total Staff"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "42be6289760298c66b80",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Fact_Capacity"
+              }
+            },
+            "Property": "Contingent Staff"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}
